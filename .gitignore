@@ -1,0 +1,7 @@
+node_modules/
+.env
+*.bak
+*.pre-neon
+*.pre-status
+test.js
+test2.js
