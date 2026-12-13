@@ -6,10 +6,10 @@ const express = require('express');
 const multer = require('multer');
 const cloudinary = require('cloudinary').v2;
 
-cloudinary.config({ cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'zdjkzup9', api_key: process.env.CLOUDINARY_API_KEY, api_secret: process.env.CLOUDINARY_API_SECRET });
-  cloud_name: 'zdjkzup9',
-  api_key: '393987592711381',
-  api_secret: 'ZHqkWKm-yWVlxwyDGvfhAlEJG-A'
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'zdjkzup9',
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 const PORT = process.env.PORT || 8080;
@@ -51,6 +51,7 @@ function sendCode(email, code) {
     })
   }).then(r => { if (!r.ok) throw new Error('mail failed ' + r.status); });
 }
+
 const { Pool } = require('pg');
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } }) : null;
 let dbReady = false;
@@ -110,6 +111,7 @@ app.post('/login', (req, res) => {
   tokens[token] = u; if (dbReady) dbSave('tokens', tokens);
   res.json({ token, username: u });
 });
+
 const PROFILE_FILE = path.join(__dirname, 'profiles.json');
 let profiles = {};
 try { profiles = JSON.parse(fs.readFileSync(PROFILE_FILE, 'utf8')); } catch (e) {}
@@ -136,7 +138,12 @@ app.post('/profile/:user', (req, res) => {
 });
 
 const server = http.createServer(app);
-const wss = new WebSocket.Server({ server });
+const wss = new WebSocket.Server({ noServer: true });
+server.on('upgrade', (request, socket, head) => {
+  wss.handleUpgrade(request, socket, head, (ws) => {
+    wss.emit('connection', ws, request);
+  });
+});
 const online = {};
 const queue = {};
 const lastSeen = {};
